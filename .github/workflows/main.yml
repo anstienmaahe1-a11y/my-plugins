@@ -1,0 +1,35 @@
+### 4. `.github/workflows/build.yml`
+If you want a standalone workflow that compiles `CatUITH.zip` and uploads it as a downloadable artifact in GitHub Actions (without relying on an existing `builds` branch setup):
+
+```yaml
+name: Build CatUITH
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Build CatUITH plugin zip
+        run: ./gradlew :plugins:CatUITH:make
+
+      - name: Upload CatUITH.zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CatUITH
+          path: plugins/CatUITH/build/outputs/*.zip
